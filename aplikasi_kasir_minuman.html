@@ -1,0 +1,451 @@
+<!-- ... existing code ... -->
+    <!-- Header / Navbar -->
+    <header class="bg-emerald-600 text-white shadow-md z-10 shrink-0">
+        <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div id="headerLogoContainer" class="bg-white/20 p-2 rounded-xl overflow-hidden w-11 h-11 flex items-center justify-center shrink-0">
+                    <i data-lucide="cup-soda" class="w-6 h-6 text-white"></i>
+                </div>
+                <div>
+                    <h1 id="headerStoreName" class="font-bold text-lg leading-tight">Teh Solo 77</h1>
+                    <p id="headerStoreSub" class="text-xs text-emerald-100">Avocado & Es Teh Corner</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div id="liveClock" class="hidden md:block text-sm font-medium bg-emerald-700/50 px-3 py-1.5 rounded-lg">
+                    --:--
+                </div>
+                <!-- Tombol Laporan Penjualan -->
+                <button onclick="openReportModal()" class="bg-emerald-700/80 hover:bg-emerald-800 px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-sm font-semibold" title="Laporan Penjualan">
+                    <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Laporan</span>
+                </button>
+                <!-- Tombol Pengaturan Toko & Foto Menu -->
+                <button onclick="openSettingsModal()" class="bg-emerald-700/80 hover:bg-emerald-800 px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-sm font-semibold" title="Pengaturan Toko & Foto">
+                    <i data-lucide="settings" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Atur Toko</span>
+                </button>
+                <!-- Tombol Keranjang khusus tampilan Mobile -->
+                <button onclick="toggleMobileCart()" class="lg:hidden relative bg-emerald-700 hover:bg-emerald-800 p-2.5 rounded-xl transition flex items-center gap-2">
+                    <i data-lucide="shopping-cart" class="w-5 h-5"></i>
+                    <span id="mobileCartBadge" class="absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-900 text-xs font-bold w-5 h-5 rounded-full flex items-center justify-center shadow">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+<!-- ... existing code ... -->
+    <!-- Modal Struk Pembayaran -->
+    <div id="receiptModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-sm overflow-hidden flex flex-col max-h-[90vh]">
+            <div id="receiptContent" class="p-6 overflow-y-auto font-mono text-sm text-slate-800">
+                <div class="text-center border-b-2 border-dashed border-slate-300 pb-4 mb-4">
+                    <img id="receiptLogo" src="" alt="Logo" class="w-12 h-12 object-cover rounded-lg mx-auto mb-2 hidden">
+                    <h3 id="receiptStoreName" class="font-bold text-lg">TEH SOLO 77</h3>
+                    <p id="receiptStoreSub" class="text-xs text-slate-500">Avocado & Es Teh Corner</p>
+                    <p id="receiptDate" class="text-xs text-slate-500 mt-2">--/--/---- --:--</p>
+                    <p id="receiptNo" class="text-xs text-slate-500">No: #0001</p>
+                </div>
+<!-- ... existing code ... -->
+    <!-- Modal Laporan Penjualan -->
+    <div id="reportModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex justify-between items-center bg-emerald-600 text-white shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="bar-chart-3" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-lg">Laporan Penjualan</h3>
+                </div>
+                <button onclick="closeReportModal()" class="p-1.5 rounded-lg hover:bg-white/20 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-5 flex-1">
+                <!-- Ringkasan Statistik -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="bg-emerald-50 border border-emerald-200 p-4 rounded-xl">
+                        <p class="text-xs font-semibold text-emerald-700 uppercase">Total Omzet</p>
+                        <p id="reportTotalRevenue" class="text-2xl font-extrabold text-emerald-800 mt-1">Rp 0</p>
+                    </div>
+                    <div class="bg-blue-50 border border-blue-200 p-4 rounded-xl">
+                        <p class="text-xs font-semibold text-blue-700 uppercase">Transaksi</p>
+                        <p id="reportTotalTx" class="text-2xl font-extrabold text-blue-800 mt-1">0</p>
+                    </div>
+                    <div class="bg-amber-50 border border-amber-200 p-4 rounded-xl">
+                        <p class="text-xs font-semibold text-amber-700 uppercase">Item Terjual</p>
+                        <p id="reportTotalItems" class="text-2xl font-extrabold text-amber-800 mt-1">0 pcs</p>
+                    </div>
+                </div>
+
+                <!-- Ringkasan Menu Terlaris -->
+                <div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-2">Ringkasan Penjualan per Menu</h4>
+                    <div id="reportTopItems" class="bg-slate-50 border border-slate-200 rounded-xl p-3 space-y-2 text-sm max-h-44 overflow-y-auto">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+
+                <!-- Riwayat Transaksi -->
+                <div>
+                    <div class="flex items-center justify-between mb-2">
+                        <h4 class="font-bold text-slate-800 text-sm">Riwayat Transaksi</h4>
+                        <button onclick="resetSalesHistory()" class="text-xs font-semibold text-rose-600 hover:bg-rose-50 px-2.5 py-1 rounded-lg transition">
+                            Reset Laporan
+                        </button>
+                    </div>
+                    <div id="reportTxList" class="space-y-2 max-h-60 overflow-y-auto">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal Pengaturan Toko & Foto Menu -->
+    <div id="settingsModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="p-4 sm:p-5 border-b border-slate-100 flex justify-between items-center bg-slate-800 text-white shrink-0">
+                <div class="flex items-center gap-2">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                    <h3 class="font-bold text-lg">Pengaturan Toko & Foto Menu</h3>
+                </div>
+                <button onclick="closeSettingsModal()" class="p-1.5 rounded-lg hover:bg-white/20 transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <div class="p-4 sm:p-5 overflow-y-auto space-y-6 flex-1">
+                <!-- Profil Toko -->
+                <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-4">
+                    <h4 class="font-bold text-slate-800 text-sm">Identitas & Logo Toko</h4>
+                    <div class="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
+                        <div class="w-20 h-20 rounded-xl bg-white border-2 border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+                            <img id="previewStoreLogo" src="" class="w-full h-full object-cover hidden">
+                            <i id="placeholderStoreLogo" data-lucide="image" class="w-8 h-8 text-slate-300"></i>
+                        </div>
+                        <div class="space-y-2 flex-1">
+                            <label class="inline-flex items-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                                <i data-lucide="upload" class="w-4 h-4"></i>
+                                Upload Logo Toko
+                                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                            </label>
+                            <button onclick="removeStoreLogo()" class="ml-2 text-xs text-rose-600 hover:underline font-medium">Hapus Logo</button>
+                            <p class="text-[11px] text-slate-500">Logo akan otomatis tampil di header dan struk belanja.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Toko</label>
+                            <input type="text" id="inputStoreName" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Slogan / Subjudul</label>
+                            <input type="text" id="inputStoreSub" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:border-emerald-500 outline-none">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Foto Asli Menu -->
+                <div>
+                    <h4 class="font-bold text-slate-800 text-sm mb-2">Foto Asli Produk</h4>
+                    <p class="text-xs text-slate-500 mb-3">Upload foto langsung dari galeri HP/PC untuk masing-masing minuman.</p>
+                    <div id="menuPhotoSettingsList" class="space-y-2">
+                        <!-- Diisi oleh JS -->
+                    </div>
+                </div>
+            </div>
+            <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2 shrink-0">
+                <button onclick="saveStoreSettings()" class="px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl text-sm transition">
+                    Simpan Pengaturan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification (Pengganti alert) -->
+<!-- ... existing code ... -->
+        // State Aplikasi dengan LocalStorage agar data tidak hilang
+        let cart = [];
+        let activeCategory = 'all';
+        let transactionCounter = parseInt(localStorage.getItem('kasir_tx_counter')) || 1;
+        let salesHistory = JSON.parse(localStorage.getItem('kasir_sales_history')) || [];
+        let storeSettings = JSON.parse(localStorage.getItem('kasir_store_settings')) || {
+            name: 'Teh Solo 77',
+            sub: 'Avocado & Es Teh Corner',
+            logo: ''
+        };
+        let menuPhotos = JSON.parse(localStorage.getItem('kasir_menu_photos')) || {};
+
+        // Terapkan pengaturan toko ke Header & Struk
+        function applyStoreSettings() {
+            document.getElementById('headerStoreName').textContent = storeSettings.name || 'Teh Solo 77';
+            document.getElementById('headerStoreSub').textContent = storeSettings.sub || 'Avocado & Es Teh Corner';
+            document.getElementById('receiptStoreName').textContent = (storeSettings.name || 'Teh Solo 77').toUpperCase();
+            document.getElementById('receiptStoreSub').textContent = storeSettings.sub || 'Avocado & Es Teh Corner';
+
+            const headerLogoContainer = document.getElementById('headerLogoContainer');
+            const receiptLogo = document.getElementById('receiptLogo');
+
+            if (storeSettings.logo) {
+                headerLogoContainer.innerHTML = `<img src="${storeSettings.logo}" alt="Logo" class="w-full h-full object-cover">`;
+                headerLogoContainer.classList.remove('p-2');
+                receiptLogo.src = storeSettings.logo;
+                receiptLogo.classList.remove('hidden');
+            } else {
+                headerLogoContainer.innerHTML = `<i data-lucide="cup-soda" class="w-6 h-6 text-white"></i>`;
+                headerLogoContainer.classList.add('p-2');
+                receiptLogo.classList.add('hidden');
+                lucide.createIcons();
+            }
+        }
+<!-- ... existing code ... -->
+            grid.innerHTML = filtered.map(item => `
+                <div onclick="addToCart(${item.id})" class="menu-card cursor-pointer bg-white rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-emerald-400 transition-all overflow-hidden flex flex-col select-none">
+                    <!-- Area Gambar Visual / Foto Asli Menu -->
+                    <div class="relative h-36 bg-gradient-to-br ${item.bg} flex items-center justify-center overflow-hidden">
+                        <span class="absolute top-2 left-2 z-10 bg-white/85 backdrop-blur-sm text-slate-700 text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                            ${item.badge}
+                        </span>
+                        ${menuPhotos[item.id] 
+                            ? `<img src="${menuPhotos[item.id]}" alt="${item.name}" class="w-full h-full object-cover transform hover:scale-105 transition-transform duration-300">`
+                            : `<div class="text-6xl drop-shadow-md transform hover:scale-110 transition-transform duration-200">${item.emoji}</div>`
+                        }
+                    </div>
+                    <!-- Info Menu -->
+<!-- ... existing code ... -->
+            container.innerHTML = cart.map(item => `
+                <div class="flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-sm">
+                    <div class="w-12 h-12 rounded-lg bg-gradient-to-br ${item.bg} flex items-center justify-center text-2xl shrink-0 overflow-hidden">
+                        ${menuPhotos[item.id] 
+                            ? `<img src="${menuPhotos[item.id]}" alt="${item.name}" class="w-full h-full object-cover">`
+                            : item.emoji
+                        }
+                    </div>
+                    <div class="flex-1 min-w-0">
+<!-- ... existing code ... -->
+            closePaymentModal();
+            document.getElementById('receiptModal').classList.remove('hidden');
+
+            // Simpan transaksi ke riwayat laporan penjualan
+            salesHistory.unshift({
+                no: '#' + String(transactionCounter).padStart(4, '0'),
+                date: now.toLocaleString('id-ID'),
+                total: total,
+                cash: cash,
+                change: change,
+                items: cart.map(i => ({ id: i.id, name: i.name, qty: i.qty, price: i.price }))
+            });
+            localStorage.setItem('kasir_sales_history', JSON.stringify(salesHistory));
+
+            transactionCounter++;
+            localStorage.setItem('kasir_tx_counter', transactionCounter);
+        }
+
+        function finishTransaction() {
+            document.getElementById('receiptModal').classList.add('hidden');
+            cart = [];
+            renderCart();
+            // Tutup drawer jika di mobile
+            const panel = document.getElementById('cartPanel');
+            if (!panel.classList.contains('translate-x-full') && window.innerWidth < 1024) {
+                toggleMobileCart();
+            }
+            showToast('Transaksi selesai! Siap melayani berikutnya.');
+        }
+
+        // === FITUR LAPORAN PENJUALAN ===
+        function openReportModal() {
+            const totalRevenue = salesHistory.reduce((sum, tx) => sum + tx.total, 0);
+            const totalTx = salesHistory.length;
+            let totalItems = 0;
+            const itemSummary = {};
+
+            salesHistory.forEach(tx => {
+                tx.items.forEach(item => {
+                    totalItems += item.qty;
+                    if (!itemSummary[item.name]) {
+                        itemSummary[item.name] = { qty: 0, revenue: 0 };
+                    }
+                    itemSummary[item.name].qty += item.qty;
+                    itemSummary[item.name].revenue += item.qty * item.price;
+                });
+            });
+
+            document.getElementById('reportTotalRevenue').textContent = formatRupiah(totalRevenue);
+            document.getElementById('reportTotalTx').textContent = totalTx;
+            document.getElementById('reportTotalItems').textContent = `${totalItems} pcs`;
+
+            const topItemsEl = document.getElementById('reportTopItems');
+            const sortedItems = Object.entries(itemSummary).sort((a, b) => b[1].qty - a[1].qty);
+            if (sortedItems.length === 0) {
+                topItemsEl.innerHTML = `<p class="text-slate-400 text-center py-3">Belum ada data penjualan</p>`;
+            } else {
+                topItemsEl.innerHTML = sortedItems.map(([name, data]) => `
+                    <div class="flex justify-between items-center py-1.5 border-b border-slate-200 last:border-0">
+                        <span class="font-semibold text-slate-700">${name}</span>
+                        <div class="text-right">
+                            <span class="text-xs font-bold bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full mr-2">${data.qty}x</span>
+                            <span class="font-bold text-slate-800">${formatRupiah(data.revenue)}</span>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            const txListEl = document.getElementById('reportTxList');
+            if (salesHistory.length === 0) {
+                txListEl.innerHTML = `<p class="text-slate-400 text-sm text-center py-6 bg-slate-50 rounded-xl border border-slate-200">Belum ada riwayat transaksi</p>`;
+            } else {
+                txListEl.innerHTML = salesHistory.map(tx => `
+                    <div class="bg-white border border-slate-200 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                        <div>
+                            <div class="flex items-center gap-2">
+                                <span class="font-bold text-sm text-slate-800">${tx.no}</span>
+                                <span class="text-[11px] text-slate-500">${tx.date}</span>
+                            </div>
+                            <p class="text-xs text-slate-600 mt-1">${tx.items.map(i => `${i.name} (${i.qty})`).join(', ')}</p>
+                        </div>
+                        <div class="text-left sm:text-right shrink-0">
+                            <p class="font-extrabold text-emerald-600 text-sm">${formatRupiah(tx.total)}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('reportModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').classList.add('hidden');
+        }
+
+        function resetSalesHistory() {
+            if (salesHistory.length === 0) return;
+            salesHistory = [];
+            transactionCounter = 1;
+            localStorage.removeItem('kasir_sales_history');
+            localStorage.setItem('kasir_tx_counter', 1);
+            openReportModal();
+            showToast('Laporan penjualan telah direset');
+        }
+
+        // === FITUR PENGATURAN TOKO & UPLOAD FOTO ASLI ===
+        function openSettingsModal() {
+            document.getElementById('inputStoreName').value = storeSettings.name || '';
+            document.getElementById('inputStoreSub').value = storeSettings.sub || '';
+            
+            const previewLogo = document.getElementById('previewStoreLogo');
+            const placeholderLogo = document.getElementById('placeholderStoreLogo');
+            if (storeSettings.logo) {
+                previewLogo.src = storeSettings.logo;
+                previewLogo.classList.remove('hidden');
+                placeholderLogo.classList.add('hidden');
+            } else {
+                previewLogo.classList.add('hidden');
+                placeholderLogo.classList.remove('hidden');
+            }
+
+            renderMenuPhotoSettings();
+            document.getElementById('settingsModal').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeSettingsModal() {
+            document.getElementById('settingsModal').classList.add('hidden');
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                storeSettings.logo = e.target.result;
+                const previewLogo = document.getElementById('previewStoreLogo');
+                const placeholderLogo = document.getElementById('placeholderStoreLogo');
+                previewLogo.src = storeSettings.logo;
+                previewLogo.classList.remove('hidden');
+                placeholderLogo.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeStoreLogo() {
+            storeSettings.logo = '';
+            document.getElementById('previewStoreLogo').classList.add('hidden');
+            document.getElementById('placeholderStoreLogo').classList.remove('hidden');
+        }
+
+        function renderMenuPhotoSettings() {
+            const list = document.getElementById('menuPhotoSettingsList');
+            list.innerHTML = menuData.map(item => `
+                <div class="flex items-center justify-between gap-3 p-2.5 bg-white border border-slate-200 rounded-xl">
+                    <div class="flex items-center gap-3 min-w-0">
+                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br ${item.bg} flex items-center justify-center text-2xl overflow-hidden shrink-0 border border-slate-200">
+                            ${menuPhotos[item.id] 
+                                ? `<img src="${menuPhotos[item.id]}" class="w-full h-full object-cover">`
+                                : item.emoji
+                            }
+                        </div>
+                        <div class="min-w-0">
+                            <p class="font-bold text-sm text-slate-800 truncate">${item.name}</p>
+                            <p class="text-xs text-slate-500">${formatRupiah(item.price)}</p>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-2 shrink-0">
+                        <label class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer transition">
+                            Upload
+                            <input type="file" accept="image/*" onchange="handleMenuPhotoUpload(event, ${item.id})" class="hidden">
+                        </label>
+                        ${menuPhotos[item.id] 
+                            ? `<button onclick="removeMenuPhoto(${item.id})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition" title="Hapus Foto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+                            : ''
+                        }
+                    </div>
+                </div>
+            `).join('');
+            lucide.createIcons();
+        }
+
+        function handleMenuPhotoUpload(event, itemId) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                menuPhotos[itemId] = e.target.result;
+                try {
+                    localStorage.setItem('kasir_menu_photos', JSON.stringify(menuPhotos));
+                } catch (err) {
+                    showToast('Ukuran foto terlalu besar untuk disimpan permanen');
+                }
+                renderMenuPhotoSettings();
+                renderMenu();
+                renderCart();
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeMenuPhoto(itemId) {
+            delete menuPhotos[itemId];
+            localStorage.setItem('kasir_menu_photos', JSON.stringify(menuPhotos));
+            renderMenuPhotoSettings();
+            renderMenu();
+            renderCart();
+        }
+
+        function saveStoreSettings() {
+            storeSettings.name = document.getElementById('inputStoreName').value.trim() || 'Teh Solo 77';
+            storeSettings.sub = document.getElementById('inputStoreSub').value.trim() || 'Avocado & Es Teh Corner';
+            try {
+                localStorage.setItem('kasir_store_settings', JSON.stringify(storeSettings));
+            } catch (err) {
+                showToast('Ukuran logo terlalu besar untuk disimpan permanen');
+            }
+            applyStoreSettings();
+            closeSettingsModal();
+            showToast('Pengaturan toko berhasil disimpan!');
+        }
+
+        // Inisialisasi awal
+        applyStoreSettings();
+        renderMenu();
+        renderCart();
+    </script>
+</body>
+</html>
