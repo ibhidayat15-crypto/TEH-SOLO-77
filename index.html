@@ -49,6 +49,43 @@
 </head>
 <body class="h-screen flex flex-col overflow-hidden text-slate-800">
 
+    <!-- Layar Login Akun Kasir -->
+    <div id="loginScreen" class="fixed inset-0 bg-emerald-700 z-[100] flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
+            <div class="bg-emerald-600 p-6 text-center text-white">
+                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
+                    <i data-lucide="cup-soda" class="w-9 h-9 text-white"></i>
+                </div>
+                <h2 class="text-2xl font-extrabold tracking-tight">Teh Solo 77</h2>
+                <p class="text-xs text-emerald-100 mt-1">Silakan login untuk membuka aplikasi kasir</p>
+            </div>
+            <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Username</label>
+                    <div class="relative">
+                        <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="text" id="loginUsername" required placeholder="Masukkan username..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1.5 uppercase">Password</label>
+                    <div class="relative">
+                        <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                        <input type="password" id="loginPassword" required placeholder="Masukkan password..." class="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-sm focus:outline-none focus:border-emerald-500">
+                    </div>
+                </div>
+                <p id="loginError" class="text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 rounded-lg p-2.5 hidden text-center">
+                    Username atau password salah!
+                </p>
+                <button type="submit" class="w-full py-3 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-600/20 transition flex items-center justify-center gap-2">
+                    <i data-lucide="log-in" class="w-4 h-4"></i>
+                    <span>Masuk Kasir</span>
+                </button>
+                <p class="text-[11px] text-center text-slate-400">Default: <b>admin</b> / <b>1234</b> (bisa diubah di Atur Toko)</p>
+            </form>
+        </div>
+    </div>
+
     <!-- Header / Navbar -->
     <header class="bg-emerald-600 text-white shadow-md z-20 shrink-0">
         <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between">
@@ -74,6 +111,11 @@
                 <button onclick="openSettingsModal()" class="bg-emerald-700/80 hover:bg-emerald-800 px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-sm font-semibold" title="Pengaturan Toko & Foto">
                     <i data-lucide="settings" class="w-4 h-4"></i>
                     <span class="hidden sm:inline">Atur Toko</span>
+                </button>
+                <!-- Tombol Keluar / Logout -->
+                <button onclick="handleLogout()" class="bg-rose-600/90 hover:bg-rose-700 px-3 py-2 rounded-xl transition flex items-center gap-1.5 text-sm font-semibold" title="Keluar Akun">
+                    <i data-lucide="log-out" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Keluar</span>
                 </button>
                 <!-- Tombol Keranjang khusus tampilan Mobile -->
                 <button onclick="toggleMobileCart()" class="lg:hidden relative bg-emerald-700 hover:bg-emerald-800 p-2.5 rounded-xl transition flex items-center gap-2">
@@ -169,22 +211,51 @@
                     <p id="payTotalDisplay" class="text-3xl font-extrabold text-emerald-800 mt-1">Rp 0</p>
                 </div>
 
+                <!-- Pilihan Metode Pembayaran -->
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Uang Diterima (Rp)</label>
-                    <input type="number" id="cashInput" oninput="calculateChange()" placeholder="Masukkan nominal uang..." class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1.5">Metode Pembayaran</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" onclick="setPaymentMethod('tunai')" id="btnMethodTunai" class="py-2.5 rounded-xl text-sm font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition flex items-center justify-center gap-2">
+                            <i data-lucide="banknote" class="w-4 h-4"></i> Tunai
+                        </button>
+                        <button type="button" onclick="setPaymentMethod('qris')" id="btnMethodQris" class="py-2.5 rounded-xl text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-2">
+                            <i data-lucide="qr-code" class="w-4 h-4"></i> QRIS
+                        </button>
+                    </div>
                 </div>
 
-                <!-- Tombol Nominal Cepat -->
-                <div class="grid grid-cols-4 gap-2">
-                    <button onclick="setQuickCash('exact')" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">Uang Pas</button>
-                    <button onclick="setQuickCash(20000)" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">20.000</button>
-                    <button onclick="setQuickCash(50000)" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">50.000</button>
-                    <button onclick="setQuickCash(100000)" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">100.000</button>
+                <!-- Section Pembayaran Tunai -->
+                <div id="tunaiSection" class="space-y-4">
+                    <div>
+                        <label class="block text-xs font-semibold text-slate-600 mb-1.5">Uang Diterima (Rp)</label>
+                        <input type="number" id="cashInput" oninput="calculateChange()" placeholder="Masukkan nominal uang..." class="w-full px-4 py-3 bg-slate-50 border border-slate-300 rounded-xl text-lg font-bold text-slate-800 focus:outline-none focus:border-emerald-500">
+                    </div>
+
+                    <!-- Tombol Nominal Cepat -->
+                    <div class="grid grid-cols-4 gap-2">
+                        <button onclick="setQuickCash('exact')" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">Uang Pas</button>
+                        <button onclick="setQuickCash(20000)" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">20.000</button>
+                        <button onclick="setQuickCash(50000)" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">50.000</button>
+                        <button onclick="setQuickCash(100000)" class="py-2 bg-slate-100 hover:bg-emerald-100 hover:text-emerald-800 text-slate-700 text-xs font-bold rounded-lg transition">100.000</button>
+                    </div>
+
+                    <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
+                        <span class="text-sm font-semibold text-slate-600">Kembalian</span>
+                        <span id="changeDisplay" class="text-lg font-extrabold text-slate-800">Rp 0</span>
+                    </div>
                 </div>
 
-                <div class="flex justify-between items-center p-3 bg-slate-50 rounded-xl border border-slate-200">
-                    <span class="text-sm font-semibold text-slate-600">Kembalian</span>
-                    <span id="changeDisplay" class="text-lg font-extrabold text-slate-800">Rp 0</span>
+                <!-- Section Pembayaran QRIS -->
+                <div id="qrisSection" class="hidden space-y-3 text-center">
+                    <div class="bg-slate-50 border-2 border-dashed border-emerald-300 rounded-2xl p-4 flex flex-col items-center justify-center">
+                        <img id="paymentQrisImage" src="" alt="QRIS" class="w-48 h-48 object-contain rounded-xl hidden">
+                        <div id="paymentQrisPlaceholder" class="py-6 text-slate-400 flex flex-col items-center">
+                            <i data-lucide="qr-code" class="w-16 h-16 mb-2 text-emerald-600 opacity-70"></i>
+                            <p class="text-xs font-semibold text-slate-600">Tunjukkan Kode QRIS Toko Anda</p>
+                            <p class="text-[11px] text-slate-400 mt-1">(Upload gambar QRIS asli di menu Atur Toko)</p>
+                        </div>
+                    </div>
+                    <p class="text-xs text-slate-500">Pastikan saldo pembayaran dari pelanggan sudah masuk sebelum menekan konfirmasi.</p>
                 </div>
 
                 <button id="confirmPayBtn" onclick="processPayment()" disabled class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 disabled:cursor-not-allowed text-white font-bold rounded-xl transition">
@@ -214,7 +285,11 @@
                         <span id="receiptTotal">Rp 0</span>
                     </div>
                     <div class="flex justify-between text-slate-600">
-                        <span>TUNAI</span>
+                        <span>METODE</span>
+                        <span id="receiptMethod">TUNAI</span>
+                    </div>
+                    <div class="flex justify-between text-slate-600">
+                        <span>TUNAI / BAYAR</span>
                         <span id="receiptCash">Rp 0</span>
                     </div>
                     <div class="flex justify-between text-slate-600">
@@ -332,6 +407,44 @@
                     </div>
                 </div>
 
+                <!-- Pengaturan Akun Login & QRIS -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <!-- Akun Login -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i data-lucide="shield-check" class="w-4 h-4 text-emerald-600"></i> Akun Login Kasir
+                        </h4>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Username</label>
+                            <input type="text" id="inputAdminUser" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:border-emerald-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-semibold text-slate-600 mb-1">Password</label>
+                            <input type="text" id="inputAdminPass" class="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg text-sm focus:border-emerald-500 outline-none">
+                        </div>
+                    </div>
+
+                    <!-- Gambar QRIS -->
+                    <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 space-y-3">
+                        <h4 class="font-bold text-slate-800 text-sm flex items-center gap-1.5">
+                            <i data-lucide="qr-code" class="w-4 h-4 text-emerald-600"></i> Gambar QRIS Toko
+                        </h4>
+                        <div class="flex items-center gap-3">
+                            <div class="w-16 h-16 rounded-lg bg-white border border-dashed border-slate-300 flex items-center justify-center overflow-hidden shrink-0">
+                                <img id="previewQrisImg" src="" class="w-full h-full object-contain hidden">
+                                <i id="placeholderQrisImg" data-lucide="qr-code" class="w-7 h-7 text-slate-300"></i>
+                            </div>
+                            <div class="space-y-1.5">
+                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload QRIS
+                                    <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="hidden">
+                                </label>
+                                <button onclick="removeQrisImage()" class="block text-xs text-rose-600 hover:underline font-medium">Hapus QRIS</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
                 <!-- Foto Asli Menu -->
                 <div>
                     <h4 class="font-bold text-slate-800 text-sm mb-2">Foto Asli Produk</h4>
@@ -374,9 +487,51 @@
         let storeSettings = JSON.parse(localStorage.getItem('kasir_store_settings')) || {
             name: 'Teh Solo 77',
             sub: 'Avocado & Es Teh Corner',
-            logo: ''
+            logo: '',
+            qris: ''
         };
+        let authConfig = JSON.parse(localStorage.getItem('kasir_auth_config')) || {
+            username: 'admin',
+            password: '1234'
+        };
+        let currentPaymentMethod = 'tunai';
         let menuPhotos = JSON.parse(localStorage.getItem('kasir_menu_photos')) || {};
+
+        // === FITUR LOGIN AKUN ===
+        function checkAuthStatus() {
+            const isLoggedIn = sessionStorage.getItem('kasir_logged_in') === 'true';
+            const loginScreen = document.getElementById('loginScreen');
+            if (isLoggedIn) {
+                loginScreen.classList.add('hidden');
+            } else {
+                loginScreen.classList.remove('hidden');
+            }
+        }
+
+        function handleLogin(event) {
+            event.preventDefault();
+            const u = document.getElementById('loginUsername').value.trim();
+            const p = document.getElementById('loginPassword').value;
+            const errEl = document.getElementById('loginError');
+
+            if (u === authConfig.username && p === authConfig.password) {
+                sessionStorage.setItem('kasir_logged_in', 'true');
+                errEl.classList.add('hidden');
+                document.getElementById('loginScreen').classList.add('hidden');
+                showToast('Selamat datang, ' + u + '!');
+            } else {
+                errEl.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            sessionStorage.removeItem('kasir_logged_in');
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+            document.getElementById('loginError').classList.add('hidden');
+            document.getElementById('loginScreen').classList.remove('hidden');
+            showToast('Anda telah keluar dari akun');
+        }
 
         // Helper Format Rupiah
         function formatRupiah(amount) {
@@ -564,9 +719,46 @@
             document.getElementById('payTotalDisplay').textContent = formatRupiah(total);
             document.getElementById('cashInput').value = '';
             document.getElementById('changeDisplay').textContent = 'Rp 0';
-            document.getElementById('confirmPayBtn').disabled = true;
+            setPaymentMethod('tunai');
+
+            // Update tampilan gambar QRIS di modal bayar
+            const qrisImg = document.getElementById('paymentQrisImage');
+            const qrisPlaceholder = document.getElementById('paymentQrisPlaceholder');
+            if (storeSettings.qris) {
+                qrisImg.src = storeSettings.qris;
+                qrisImg.classList.remove('hidden');
+                qrisPlaceholder.classList.add('hidden');
+            } else {
+                qrisImg.classList.add('hidden');
+                qrisPlaceholder.classList.remove('hidden');
+            }
+
             document.getElementById('paymentModal').classList.remove('hidden');
             setTimeout(() => document.getElementById('cashInput').focus(), 100);
+        }
+
+        function setPaymentMethod(method) {
+            currentPaymentMethod = method;
+            const btnTunai = document.getElementById('btnMethodTunai');
+            const btnQris = document.getElementById('btnMethodQris');
+            const tunaiSection = document.getElementById('tunaiSection');
+            const qrisSection = document.getElementById('qrisSection');
+            const confirmBtn = document.getElementById('confirmPayBtn');
+
+            if (method === 'tunai') {
+                btnTunai.className = 'py-2.5 rounded-xl text-sm font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition flex items-center justify-center gap-2';
+                btnQris.className = 'py-2.5 rounded-xl text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-2';
+                tunaiSection.classList.remove('hidden');
+                qrisSection.classList.add('hidden');
+                calculateChange();
+            } else {
+                btnQris.className = 'py-2.5 rounded-xl text-sm font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-700 transition flex items-center justify-center gap-2';
+                btnTunai.className = 'py-2.5 rounded-xl text-sm font-bold border-2 border-slate-200 bg-white text-slate-600 hover:bg-slate-50 transition flex items-center justify-center gap-2';
+                tunaiSection.classList.add('hidden');
+                qrisSection.classList.remove('hidden');
+                confirmBtn.disabled = false;
+            }
+            lucide.createIcons();
         }
 
         function closePaymentModal() {
@@ -599,8 +791,10 @@
 
         function processPayment() {
             const total = cart.reduce((sum, i) => sum + i.price * i.qty, 0);
-            const cash = parseInt(document.getElementById('cashInput').value) || 0;
-            const change = cash - total;
+            const isQris = currentPaymentMethod === 'qris';
+            const cash = isQris ? total : (parseInt(document.getElementById('cashInput').value) || 0);
+            const change = isQris ? 0 : (cash - total);
+            const methodLabel = isQris ? 'QRIS' : 'TUNAI';
             const now = new Date();
 
             document.getElementById('receiptDate').textContent = now.toLocaleString('id-ID');
@@ -612,6 +806,7 @@
                 </div>
             `).join('');
             document.getElementById('receiptTotal').textContent = formatRupiah(total);
+            document.getElementById('receiptMethod').textContent = methodLabel;
             document.getElementById('receiptCash').textContent = formatRupiah(cash);
             document.getElementById('receiptChange').textContent = formatRupiah(change);
 
@@ -622,6 +817,7 @@
             salesHistory.unshift({
                 no: '#' + String(transactionCounter).padStart(4, '0'),
                 date: now.toLocaleString('id-ID'),
+                method: methodLabel,
                 total: total,
                 cash: cash,
                 change: change,
@@ -691,6 +887,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <span class="font-bold text-sm text-slate-800">${tx.no}</span>
+                                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full ${tx.method === 'QRIS' ? 'bg-blue-100 text-blue-700' : 'bg-emerald-100 text-emerald-700'}">${tx.method || 'TUNAI'}</span>
                                 <span class="text-[11px] text-slate-500">${tx.date}</span>
                             </div>
                             <p class="text-xs text-slate-600 mt-1">${tx.items.map(i => `${i.name} (${i.qty})`).join(', ')}</p>
@@ -724,6 +921,8 @@
         function openSettingsModal() {
             document.getElementById('inputStoreName').value = storeSettings.name || '';
             document.getElementById('inputStoreSub').value = storeSettings.sub || '';
+            document.getElementById('inputAdminUser').value = authConfig.username || 'admin';
+            document.getElementById('inputAdminPass').value = authConfig.password || '1234';
             
             const previewLogo = document.getElementById('previewStoreLogo');
             const placeholderLogo = document.getElementById('placeholderStoreLogo');
@@ -736,9 +935,41 @@
                 placeholderLogo.classList.remove('hidden');
             }
 
+            const previewQris = document.getElementById('previewQrisImg');
+            const placeholderQris = document.getElementById('placeholderQrisImg');
+            if (storeSettings.qris) {
+                previewQris.src = storeSettings.qris;
+                previewQris.classList.remove('hidden');
+                placeholderQris.classList.add('hidden');
+            } else {
+                previewQris.classList.add('hidden');
+                placeholderQris.classList.remove('hidden');
+            }
+
             renderMenuPhotoSettings();
             document.getElementById('settingsModal').classList.remove('hidden');
             lucide.createIcons();
+        }
+
+        function handleQrisUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                storeSettings.qris = e.target.result;
+                const previewQris = document.getElementById('previewQrisImg');
+                const placeholderQris = document.getElementById('placeholderQrisImg');
+                previewQris.src = storeSettings.qris;
+                previewQris.classList.remove('hidden');
+                placeholderQris.classList.add('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeQrisImage() {
+            storeSettings.qris = '';
+            document.getElementById('previewQrisImg').classList.add('hidden');
+            document.getElementById('placeholderQrisImg').classList.remove('hidden');
         }
 
         function closeSettingsModal() {
@@ -826,10 +1057,13 @@
         function saveStoreSettings() {
             storeSettings.name = document.getElementById('inputStoreName').value.trim() || 'Teh Solo 77';
             storeSettings.sub = document.getElementById('inputStoreSub').value.trim() || 'Avocado & Es Teh Corner';
+            authConfig.username = document.getElementById('inputAdminUser').value.trim() || 'admin';
+            authConfig.password = document.getElementById('inputAdminPass').value || '1234';
             try {
                 localStorage.setItem('kasir_store_settings', JSON.stringify(storeSettings));
+                localStorage.setItem('kasir_auth_config', JSON.stringify(authConfig));
             } catch (err) {
-                showToast('Ukuran logo terlalu besar untuk disimpan permanen');
+                showToast('Ukuran gambar terlalu besar untuk disimpan permanen');
             }
             applyStoreSettings();
             closeSettingsModal();
@@ -837,6 +1071,7 @@
         }
 
         // Inisialisasi awal
+        checkAuthStatus();
         applyStoreSettings();
         renderMenu();
         renderCart();
