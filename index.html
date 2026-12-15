@@ -385,13 +385,16 @@
                             <img id="previewStoreLogo" src="" class="w-full h-full object-cover hidden">
                             <i id="placeholderStoreLogo" data-lucide="image" class="w-8 h-8 text-slate-300"></i>
                         </div>
-                        <div class="space-y-2 flex-1">
-                            <label class="inline-flex items-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
-                                <i data-lucide="upload" class="w-4 h-4"></i>
-                                Upload Logo Toko
-                                <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
-                            </label>
-                            <button onclick="removeStoreLogo()" class="ml-2 text-xs text-rose-600 hover:underline font-medium">Hapus Logo</button>
+                        <div class="space-y-2 flex-1 w-full">
+                            <div class="flex flex-wrap items-center gap-2">
+                                <label class="inline-flex items-center gap-2 px-3 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                                    <i data-lucide="upload" class="w-4 h-4"></i>
+                                    Upload File
+                                    <input type="file" accept="image/*" onchange="handleLogoUpload(event)" class="hidden">
+                                </label>
+                                <button onclick="removeStoreLogo()" class="text-xs text-rose-600 hover:underline font-medium">Hapus Logo</button>
+                            </div>
+                            <input type="url" id="inputLogoUrl" oninput="handleLogoUrlInput(this.value)" placeholder="Atau tempel URL gambar logo dari Spreadsheet..." class="w-full px-3 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:border-emerald-500 outline-none">
                             <p class="text-[11px] text-slate-500">Logo akan otomatis tampil di header dan struk belanja.</p>
                         </div>
                     </div>
@@ -434,12 +437,15 @@
                                 <img id="previewQrisImg" src="" class="w-full h-full object-contain hidden">
                                 <i id="placeholderQrisImg" data-lucide="qr-code" class="w-7 h-7 text-slate-300"></i>
                             </div>
-                            <div class="space-y-1.5">
-                                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
-                                    <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload QRIS
-                                    <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="hidden">
-                                </label>
-                                <button onclick="removeQrisImage()" class="block text-xs text-rose-600 hover:underline font-medium">Hapus QRIS</button>
+                            <div class="space-y-1.5 flex-1">
+                                <div class="flex items-center gap-2">
+                                    <label class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold rounded-lg cursor-pointer transition">
+                                        <i data-lucide="upload" class="w-3.5 h-3.5"></i> Upload
+                                        <input type="file" accept="image/*" onchange="handleQrisUpload(event)" class="hidden">
+                                    </label>
+                                    <button onclick="removeQrisImage()" class="text-xs text-rose-600 hover:underline font-medium">Hapus</button>
+                                </div>
+                                <input type="url" id="inputQrisUrl" oninput="handleQrisUrlInput(this.value)" placeholder="Tempel URL QRIS..." class="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-xs focus:border-emerald-500 outline-none">
                             </div>
                         </div>
                     </div>
@@ -448,8 +454,8 @@
                 <!-- Foto Asli Menu -->
                 <div>
                     <h4 class="font-bold text-slate-800 text-sm mb-2">Foto Asli Produk</h4>
-                    <p class="text-xs text-slate-500 mb-3">Upload foto langsung dari galeri HP/PC untuk masing-masing minuman.</p>
-                    <div id="menuPhotoSettingsList" class="space-y-2">
+                    <p class="text-xs text-slate-500 mb-3">Upload foto atau tempel (paste) URL gambar dari Spreadsheet untuk masing-masing minuman.</p>
+                    <div id="menuPhotoSettingsList" class="space-y-2.5">
                         <!-- Diisi oleh JS -->
                     </div>
                 </div>
@@ -536,6 +542,17 @@
         // Helper Format Rupiah
         function formatRupiah(amount) {
             return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        }
+
+        // Helper Konversi URL Gambar (termasuk otomatis ubah link share Google Drive menjadi link langsung)
+        function normalizeImageUrl(url) {
+            if (!url) return '';
+            const trimmed = url.trim();
+            const gdriveMatch = trimmed.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/);
+            if (gdriveMatch && gdriveMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${gdriveMatch[1]}`;
+            }
+            return trimmed;
         }
 
         // Notifikasi Toast
@@ -923,6 +940,8 @@
             document.getElementById('inputStoreSub').value = storeSettings.sub || '';
             document.getElementById('inputAdminUser').value = authConfig.username || 'admin';
             document.getElementById('inputAdminPass').value = authConfig.password || '1234';
+            document.getElementById('inputLogoUrl').value = (storeSettings.logo && !storeSettings.logo.startsWith('data:')) ? storeSettings.logo : '';
+            document.getElementById('inputQrisUrl').value = (storeSettings.qris && !storeSettings.qris.startsWith('data:')) ? storeSettings.qris : '';
             
             const previewLogo = document.getElementById('previewStoreLogo');
             const placeholderLogo = document.getElementById('placeholderStoreLogo');
@@ -957,6 +976,7 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 storeSettings.qris = e.target.result;
+                document.getElementById('inputQrisUrl').value = '';
                 const previewQris = document.getElementById('previewQrisImg');
                 const placeholderQris = document.getElementById('placeholderQrisImg');
                 previewQris.src = storeSettings.qris;
@@ -966,8 +986,24 @@
             reader.readAsDataURL(file);
         }
 
+        function handleQrisUrlInput(rawUrl) {
+            const cleanUrl = normalizeImageUrl(rawUrl);
+            storeSettings.qris = cleanUrl;
+            const previewQris = document.getElementById('previewQrisImg');
+            const placeholderQris = document.getElementById('placeholderQrisImg');
+            if (cleanUrl) {
+                previewQris.src = cleanUrl;
+                previewQris.classList.remove('hidden');
+                placeholderQris.classList.add('hidden');
+            } else {
+                previewQris.classList.add('hidden');
+                placeholderQris.classList.remove('hidden');
+            }
+        }
+
         function removeQrisImage() {
             storeSettings.qris = '';
+            document.getElementById('inputQrisUrl').value = '';
             document.getElementById('previewQrisImg').classList.add('hidden');
             document.getElementById('placeholderQrisImg').classList.remove('hidden');
         }
@@ -982,6 +1018,7 @@
             const reader = new FileReader();
             reader.onload = function(e) {
                 storeSettings.logo = e.target.result;
+                document.getElementById('inputLogoUrl').value = '';
                 const previewLogo = document.getElementById('previewStoreLogo');
                 const placeholderLogo = document.getElementById('placeholderStoreLogo');
                 previewLogo.src = storeSettings.logo;
@@ -991,41 +1028,79 @@
             reader.readAsDataURL(file);
         }
 
+        function handleLogoUrlInput(rawUrl) {
+            const cleanUrl = normalizeImageUrl(rawUrl);
+            storeSettings.logo = cleanUrl;
+            const previewLogo = document.getElementById('previewStoreLogo');
+            const placeholderLogo = document.getElementById('placeholderStoreLogo');
+            if (cleanUrl) {
+                previewLogo.src = cleanUrl;
+                previewLogo.classList.remove('hidden');
+                placeholderLogo.classList.add('hidden');
+            } else {
+                previewLogo.classList.add('hidden');
+                placeholderLogo.classList.remove('hidden');
+            }
+        }
+
         function removeStoreLogo() {
             storeSettings.logo = '';
+            document.getElementById('inputLogoUrl').value = '';
             document.getElementById('previewStoreLogo').classList.add('hidden');
             document.getElementById('placeholderStoreLogo').classList.remove('hidden');
         }
 
         function renderMenuPhotoSettings() {
             const list = document.getElementById('menuPhotoSettingsList');
-            list.innerHTML = menuData.map(item => `
-                <div class="flex items-center justify-between gap-3 p-2.5 bg-white border border-slate-200 rounded-xl">
-                    <div class="flex items-center gap-3 min-w-0">
-                        <div class="w-12 h-12 rounded-lg bg-gradient-to-br ${item.bg} flex items-center justify-center text-2xl overflow-hidden shrink-0 border border-slate-200">
-                            ${menuPhotos[item.id] 
-                                ? `<img src="${menuPhotos[item.id]}" class="w-full h-full object-cover">`
-                                : item.emoji
+            list.innerHTML = menuData.map(item => {
+                const currentPhoto = menuPhotos[item.id] || '';
+                const urlValue = (currentPhoto && !currentPhoto.startsWith('data:')) ? currentPhoto : '';
+                return `
+                <div class="p-3 bg-white border border-slate-200 rounded-xl space-y-2.5">
+                    <div class="flex items-center justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-12 h-12 rounded-lg bg-gradient-to-br ${item.bg} flex items-center justify-center text-2xl overflow-hidden shrink-0 border border-slate-200">
+                                ${currentPhoto 
+                                    ? `<img src="${currentPhoto}" class="w-full h-full object-cover">`
+                                    : item.emoji
+                                }
+                            </div>
+                            <div class="min-w-0">
+                                <p class="font-bold text-sm text-slate-800 truncate">${item.name}</p>
+                                <p class="text-xs text-slate-500">${formatRupiah(item.price)}</p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <label class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer transition">
+                                Upload
+                                <input type="file" accept="image/*" onchange="handleMenuPhotoUpload(event, ${item.id})" class="hidden">
+                            </label>
+                            ${currentPhoto 
+                                ? `<button onclick="removeMenuPhoto(${item.id})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition" title="Hapus Foto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
+                                : ''
                             }
                         </div>
-                        <div class="min-w-0">
-                            <p class="font-bold text-sm text-slate-800 truncate">${item.name}</p>
-                            <p class="text-xs text-slate-500">${formatRupiah(item.price)}</p>
-                        </div>
                     </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                        <label class="px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold rounded-lg cursor-pointer transition">
-                            Upload
-                            <input type="file" accept="image/*" onchange="handleMenuPhotoUpload(event, ${item.id})" class="hidden">
-                        </label>
-                        ${menuPhotos[item.id] 
-                            ? `<button onclick="removeMenuPhoto(${item.id})" class="p-1.5 text-rose-500 hover:bg-rose-50 rounded-lg transition" title="Hapus Foto"><i data-lucide="trash-2" class="w-4 h-4"></i></button>`
-                            : ''
-                        }
+                    <div>
+                        <input type="url" value="${urlValue}" onchange="handleMenuPhotoUrlInput(this.value, ${item.id})" placeholder="Copy & paste URL gambar dari Spreadsheet di sini..." class="w-full px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-xs focus:bg-white focus:border-emerald-500 outline-none">
                     </div>
                 </div>
-            `).join('');
+            `}).join('');
             lucide.createIcons();
+        }
+
+        function handleMenuPhotoUrlInput(rawUrl, itemId) {
+            const cleanUrl = normalizeImageUrl(rawUrl);
+            if (!cleanUrl) {
+                removeMenuPhoto(itemId);
+                return;
+            }
+            menuPhotos[itemId] = cleanUrl;
+            localStorage.setItem('kasir_menu_photos', JSON.stringify(menuPhotos));
+            renderMenuPhotoSettings();
+            renderMenu();
+            renderCart();
+            showToast('URL gambar berhasil diterapkan!');
         }
 
         function handleMenuPhotoUpload(event, itemId) {
