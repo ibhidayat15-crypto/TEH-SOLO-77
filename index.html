@@ -53,10 +53,10 @@
     <div id="loginScreen" class="fixed inset-0 bg-emerald-700 z-[100] flex items-center justify-center p-4">
         <div class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden">
             <div class="bg-emerald-600 p-6 text-center text-white">
-                <div class="w-16 h-16 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3">
-                    <i data-lucide="cup-soda" class="w-9 h-9 text-white"></i>
+                <div id="loginLogoContainer" class="w-20 h-20 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3 overflow-hidden shadow-md">
+                    <img src="https://jogjalowker.co.id/storage/images/logo/es-teh-solo.png" alt="Logo Teh Solo 77" class="w-full h-full object-cover">
                 </div>
-                <h2 class="text-2xl font-extrabold tracking-tight">Teh Solo 77</h2>
+                <h2 id="loginStoreName" class="text-2xl font-extrabold tracking-tight">Teh Solo 77</h2>
                 <p class="text-xs text-emerald-100 mt-1">Silakan login untuk membuka aplikasi kasir</p>
             </div>
             <form onsubmit="handleLogin(event)" class="p-6 space-y-4">
@@ -493,7 +493,7 @@
         let storeSettings = JSON.parse(localStorage.getItem('kasir_store_settings')) || {
             name: 'Teh Solo 77',
             sub: 'Avocado & Es Teh Corner',
-            logo: '',
+            logo: 'https://jogjalowker.co.id/storage/images/logo/es-teh-solo.png',
             qris: ''
         };
         let authConfig = JSON.parse(localStorage.getItem('kasir_auth_config')) || {
@@ -539,15 +539,24 @@
             showToast('Anda telah keluar dari akun');
         }
 
-        // Helper Format Rupiah
-        function formatRupiah(amount) {
-            return 'Rp ' + Number(amount || 0).toLocaleString('id-ID');
+        // Format Rupiah
+        function formatRupiah(num) {
+            return 'Rp ' + Number(num || 0).toLocaleString('id-ID');
         }
 
-        // Helper Konversi URL Gambar (termasuk otomatis ubah link share Google Drive menjadi link langsung)
+        // Helper Konversi URL Gambar (otomatis ekstrak link Google Images & link Google Drive)
         function normalizeImageUrl(url) {
             if (!url) return '';
             const trimmed = url.trim();
+            // Jika link dari Google Images (google.com/imgres?...&imgurl=...)
+            if (trimmed.includes('google.com/imgres') && trimmed.includes('imgurl=')) {
+                try {
+                    const urlObj = new URL(trimmed);
+                    const extracted = urlObj.searchParams.get('imgurl');
+                    if (extracted) return decodeURIComponent(extracted);
+                } catch (e) {}
+            }
+            // Jika link share Google Drive
             const gdriveMatch = trimmed.match(/drive\.google\.com\/(?:file\/d\/|open\?id=)([a-zA-Z0-9_-]+)/);
             if (gdriveMatch && gdriveMatch[1]) {
                 return `https://lh3.googleusercontent.com/d/${gdriveMatch[1]}`;
@@ -575,24 +584,31 @@
         setInterval(updateClock, 1000);
         updateClock();
 
-        // Terapkan pengaturan toko ke Header & Struk
+        // Terapkan pengaturan toko ke Header, Login & Struk
         function applyStoreSettings() {
-            document.getElementById('headerStoreName').textContent = storeSettings.name || 'Teh Solo 77';
-            document.getElementById('headerStoreSub').textContent = storeSettings.sub || 'Avocado & Es Teh Corner';
-            document.getElementById('receiptStoreName').textContent = (storeSettings.name || 'Teh Solo 77').toUpperCase();
-            document.getElementById('receiptStoreSub').textContent = storeSettings.sub || 'Avocado & Es Teh Corner';
+            const storeName = storeSettings.name || 'Teh Solo 77';
+            const storeSub = storeSettings.sub || 'Avocado & Es Teh Corner';
+
+            document.getElementById('headerStoreName').textContent = storeName;
+            document.getElementById('headerStoreSub').textContent = storeSub;
+            document.getElementById('loginStoreName').textContent = storeName;
+            document.getElementById('receiptStoreName').textContent = storeName.toUpperCase();
+            document.getElementById('receiptStoreSub').textContent = storeSub;
 
             const headerLogoContainer = document.getElementById('headerLogoContainer');
+            const loginLogoContainer = document.getElementById('loginLogoContainer');
             const receiptLogo = document.getElementById('receiptLogo');
 
             if (storeSettings.logo) {
                 headerLogoContainer.innerHTML = `<img src="${storeSettings.logo}" alt="Logo" class="w-full h-full object-cover">`;
                 headerLogoContainer.classList.remove('p-2');
+                loginLogoContainer.innerHTML = `<img src="${storeSettings.logo}" alt="Logo" class="w-full h-full object-cover">`;
                 receiptLogo.src = storeSettings.logo;
                 receiptLogo.classList.remove('hidden');
             } else {
                 headerLogoContainer.innerHTML = `<i data-lucide="cup-soda" class="w-6 h-6 text-white"></i>`;
                 headerLogoContainer.classList.add('p-2');
+                loginLogoContainer.innerHTML = `<i data-lucide="cup-soda" class="w-10 h-10 text-white"></i>`;
                 receiptLogo.classList.add('hidden');
                 lucide.createIcons();
             }
